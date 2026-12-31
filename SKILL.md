@@ -40,6 +40,20 @@ Para texto longo em prosa (documentos, contexto de RAG, histórico, instruções
 - Se a resposta ficar vaga ou errar um fato do original, volte um nível: taxa maior, depois original.
 - Relate a economia em uma linha, sem despejar o texto cortado de volta no contexto.
 
+### Custo por resposta certa
+
+Ao medir, calcule também o **custo por resposta certa**:
+
+```text
+custo por resposta certa = custo total ÷ número de respostas certas
+```
+
+- Custo total: todo o custo da sessão ou do conjunto de tarefas avaliado.
+- Respostas certas: só as que passaram no critério de acerto definido para a avaliação.
+- Exemplo ilustrativo: US$ 2,00 ÷ 10 respostas certas = US$ 0,20 por resposta certa.
+- Compare antes/depois com as mesmas tarefas e o mesmo critério: economizar tokens derrubando os acertos pode piorar esta métrica.
+- Com 0 respostas certas, a métrica fica indefinida: registre o custo total e 0 acertos, sem dividir por zero e sem reportá-la como zero.
+
 ## Créditos
 
 Ideias combinadas a partir de dois projetos MIT, sem redistribuir o código deles — avisos completos em `NOTICE.md`:
