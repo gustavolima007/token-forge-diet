@@ -24,6 +24,16 @@ Em uma sessão de teste registrada pelo autor, o consumo caiu de **47 mil para 1
 
 É um exemplo, não uma garantia: a economia real depende dos comandos, do tamanho do contexto e do modelo. Meça sempre o antes/depois na sua própria sessão (veja o checklist abaixo). Para a camada de terminal, o projeto snip anuncia redução de 60–90% na saída de comandos, também conforme o comando.
 
+### Custo por resposta certa
+
+Além do custo total, registre o **custo por resposta certa**:
+
+```text
+custo por resposta certa = custo total ÷ número de respostas certas
+```
+
+Exemplo ilustrativo: uma sessão que custou US$ 2,00 e entregou 10 respostas certas custou US$ 0,20 por resposta certa (2,00 ÷ 10). Compare antes/depois usando as mesmas tarefas e o mesmo critério de acerto. Se não houver nenhuma resposta certa, a métrica fica indefinida: registre o custo total e 0 acertos, sem dividir por zero.
+
 ## Instalação no Codex
 
 ### 1. Instale a skill
