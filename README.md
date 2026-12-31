@@ -1,106 +1,108 @@
+**English** · [Português (Brasil)](README.pt-BR.md)
+
 <p align="center">
-  <img src="assets/cover.webp" alt="Capa do Token Forge Diet: um ferreiro forjando tokens em uma bigorna, com a inscrição Token Forge Diet" width="420">
+  <img src="assets/cover.webp" alt="Token Forge Diet cover: a blacksmith forging tokens on an anvil, with the words Token Forge Diet" width="420">
 </p>
 
 # Token Forge Diet
 
-> “Forjar menos tokens, entregar o mesmo resultado.”
-> — frase criada por **Gustavo Lima**
+> “Forge fewer tokens, deliver the same result.”
+> — quote created by **Gustavo Lima**
 
-**Versão 2.4.1** · Autor: **Gustavo Lima** ([@gustavolima007](https://github.com/gustavolima007)) · Licença MIT
+**Version 2.4.1** · Author: **Gustavo Lima** ([@gustavolima007](https://github.com/gustavolima007)) · MIT License
 
-Skill de economia de tokens para agentes de código. Ela junta duas camadas complementares, sem copiar nem redistribuir o código de nenhuma delas:
+A token-saving skill for coding agents. It combines two complementary layers, without copying or redistributing either project's code:
 
-| Camada | O que enxuga | Como |
+| Layer | What it trims | How |
 | --- | --- | --- |
-| **1. Saída de terminal** | Testes, `git`, builds e logs verbosos | Filtro determinístico, inspirado no [snip](https://github.com/edouard-claude/snip), antes de a saída entrar no contexto — preservando erros, contadores e o comando de reprodução |
-| **2. Prompt e contexto** | Documentos longos, histórico e contexto de RAG redundantes | Compressão com modelo pequeno, inspirada no [LLMLingua](https://github.com/microsoft/LLMLingua), preservando instrução, pergunta e trechos críticos |
+| **1. Terminal output** | Tests, `git`, builds, and verbose logs | A deterministic filter, inspired by [snip](https://github.com/edouard-claude/snip), applied before the output enters the context — preserving errors, counters, and the reproduction command |
+| **2. Prompt and context** | Long documents, history, and redundant RAG context | Small-model compression, inspired by [LLMLingua](https://github.com/microsoft/LLMLingua), preserving the instruction, the question, and critical passages |
 
-## Resultado registrado
+## Recorded result
 
-Em uma sessão de teste registrada pelo autor, o consumo caiu de **47 mil para 18 mil tokens (−62%)**, e o custo estimado da sessão, de **US$ 5,12 para US$ 1,98**.
+In a test session recorded by the author, usage fell from **47,000 to 18,000 tokens (−62%)**, and the estimated session cost fell from **US$5.12 to US$1.98**.
 
-É um exemplo, não uma garantia: a economia real depende dos comandos, do tamanho do contexto e do modelo. Meça sempre o antes/depois na sua própria sessão (veja o checklist abaixo). Para a camada de terminal, o projeto snip anuncia redução de 60–90% na saída de comandos, também conforme o comando.
+This is an example, not a guarantee: actual savings depend on the commands, the context size, and the model. Always measure before/after in your own session (see the checklist below). For the terminal layer, the snip project reports a 60–90% reduction in command output, also depending on the command.
 
-### Custo por resposta certa
+### Cost per correct answer
 
-Além do custo total, registre o **custo por resposta certa**:
+In addition to the total cost, record the **cost per correct answer**:
 
 ```text
-custo por resposta certa = custo total ÷ número de respostas certas
+cost per correct answer = total cost ÷ number of correct answers
 ```
 
-Exemplo ilustrativo: uma sessão que custou US$ 2,00 e entregou 10 respostas certas custou US$ 0,20 por resposta certa (2,00 ÷ 10). Compare antes/depois usando as mesmas tarefas e o mesmo critério de acerto. Se não houver nenhuma resposta certa, a métrica fica indefinida: registre o custo total e 0 acertos, sem dividir por zero.
+Illustrative example: a session that cost US$2.00 and delivered 10 correct answers cost US$0.20 per correct answer (2.00 ÷ 10). Compare before/after using the same tasks and the same correctness criteria. If there are no correct answers, the metric is undefined: record the total cost and 0 correct answers, without dividing by zero.
 
-## Instalação no Codex
+## Installing in Codex
 
-### 1. Instale a skill
+### 1. Install the skill
 
-Clone este repositório para a pasta de skills do usuário do Codex (`~/.agents/skills`):
+Clone this repository into the Codex user skills folder (`~/.agents/skills`):
 
 ```bash
 git clone https://github.com/gustavolima007/token-forge-diet.git ~/.agents/skills/token-forge-diet
 ```
 
-Alternativa: peça ao instalador de skills do próprio Codex para baixar a skill deste repositório:
+Alternative: ask Codex's own skill installer to download the skill from this repository:
 
 ```text
-$skill-installer instale a skill do repositório https://github.com/gustavolima007/token-forge-diet
+$skill-installer install the skill from the repository https://github.com/gustavolima007/token-forge-diet
 ```
 
-Depois, invoque a skill explicitamente com `$token-forge-diet` (ou escolha em `/skills`). Se ela não aparecer, reinicie o Codex.
+Then invoke the skill explicitly with `$token-forge-diet` (or pick it in `/skills`). If it does not show up, restart Codex.
 
-### 2. Instale e ative o snip (camada de terminal)
+### 2. Install and enable snip (terminal layer)
 
 ```bash
-brew install edouard-claude/tap/snip   # macOS/Linux com Homebrew
-snip init --agent codex                # ativa o hook PreToolUse no Codex
+brew install edouard-claude/tap/snip   # macOS/Linux with Homebrew
+snip init --agent codex                # enables the PreToolUse hook in Codex
 ```
 
-Sem Homebrew, baixe o binário da sua plataforma nas [releases do snip](https://github.com/edouard-claude/snip/releases). A integração com o Codex requer o Codex CLI 0.131.0 ou mais novo. Para desativar: `snip init --agent codex --uninstall`.
+Without Homebrew, download the binary for your platform from the [snip releases](https://github.com/edouard-claude/snip/releases). The Codex integration requires Codex CLI 0.131.0 or newer. To disable it: `snip init --agent codex --uninstall`.
 
-### 3. Opcional: LLMLingua (camada de prompt)
+### 3. Optional: LLMLingua (prompt layer)
 
 ```bash
 pip install llmlingua
-python3 ~/.agents/skills/token-forge-diet/scripts/compress_prompt.py entrada.txt --rate 0.6 --question "o que a compressão deve preservar"
+python3 ~/.agents/skills/token-forge-diet/scripts/compress_prompt.py input.txt --rate 0.6 --question "what the compression must preserve"
 ```
 
-Sem o pacote `llmlingua`, o script apenas avisa e não altera nada.
+Without the `llmlingua` package, the script only prints a warning and changes nothing.
 
-## Checklist de uso
+## Usage checklist
 
-- [ ] Skill instalada em `~/.agents/skills/token-forge-diet` e visível em `/skills`
-- [ ] snip instalado (`snip --version`) e hook do Codex ativado (`snip init --agent codex`)
-- [ ] Sessão de teste rodada com `$token-forge-diet`
-- [ ] Números conferidos: tokens e custo antes/depois anotados da própria sessão
-- [ ] Saída filtrada revisada: erros, contadores e comando de reprodução preservados
-- [ ] Nada exato foi comprimido (código a editar, erros, números, URLs, identificadores, segredos)
-- [ ] Opcional: LLMLingua instalado e `scripts/compress_prompt.py` testado em um texto longo
+- [ ] Skill installed in `~/.agents/skills/token-forge-diet` and visible in `/skills`
+- [ ] snip installed (`snip --version`) and the Codex hook enabled (`snip init --agent codex`)
+- [ ] Test session run with `$token-forge-diet`
+- [ ] Numbers checked: before/after tokens and cost noted from your own session
+- [ ] Filtered output reviewed: errors, counters, and reproduction command preserved
+- [ ] Nothing exact was compressed (code to be edited, errors, numbers, URLs, identifiers, secrets)
+- [ ] Optional: LLMLingua installed and `scripts/compress_prompt.py` tested on a long text
 
-## Regra de ouro
+## Golden rule
 
-Nunca comprimir o que precisa ser exato: código que será editado, mensagens de erro, números, URLs, identificadores, segredos mascarados e a instrução atual do usuário ficam intactos. Se a compressão puder mudar o sentido, não comprima — ou mostre o original.
+Never compress what must stay exact: code that will be edited, error messages, numbers, URLs, identifiers, masked secrets, and the user's current instruction stay intact. If compression could change the meaning, do not compress — or show the original.
 
-O fluxo completo de decisão, os limites de segurança e a medição antes/depois estão em [`SKILL.md`](SKILL.md).
+The full decision flow, safety limits, and before/after measurement are in [`SKILL.md`](SKILL.md).
 
-## Versões e autores
+## Versions and authors
 
-| Projeto | Versão | Autor(es) | Papel aqui |
+| Project | Version | Author(s) | Role here |
 | --- | --- | --- | --- |
-| **Token Forge Diet** | **2.4.1** | Gustavo Lima | Esta skill: regras, fluxo e script próprio |
-| [snip](https://github.com/edouard-claude/snip) | v0.27.0 | Edouard Claude e contribuidores | Inspiração da camada 1 (filtro de saída de terminal) |
-| [LLMLingua](https://github.com/microsoft/LLMLingua) | v0.2.2 | Microsoft (Huiqiang Jiang e coautores) | Inspiração da camada 2 (compressão de prompt) |
+| **Token Forge Diet** | **2.4.1** | Gustavo Lima | This skill: rules, flow, and its own script |
+| [snip](https://github.com/edouard-claude/snip) | v0.27.0 | Edouard Claude and contributors | Inspiration for layer 1 (terminal-output filter) |
+| [LLMLingua](https://github.com/microsoft/LLMLingua) | v0.2.2 | Microsoft (Huiqiang Jiang and co-authors) | Inspiration for layer 2 (prompt compression) |
 
-As versões do snip e do LLMLingua são as releases mais recentes consultadas em 31/12/2026. Nenhum dos dois é vendorizado ou fixado por este repositório: instale-os a partir dos projetos oficiais e confira a versão instalada com `snip --version` e `pip show llmlingua`.
+The snip and LLMLingua versions are the latest releases checked on 2026-12-31. Neither is vendored or pinned by this repository: install them from the official projects and check the installed version with `snip --version` and `pip show llmlingua`.
 
-## Créditos e licença
+## Credits and license
 
-Projeto de Gustavo Lima, sob licença MIT (veja [`LICENSE`](LICENSE)).
+A project by Gustavo Lima, under the MIT License (see [`LICENSE`](LICENSE)).
 
-Créditos aos projetos que inspiraram as duas camadas, ambos MIT — avisos completos em [`NOTICE.md`](NOTICE.md):
+Credits to the projects that inspired the two layers, both MIT — full notices in [`NOTICE.md`](NOTICE.md):
 
 - **snip** — Copyright (c) 2026 snip contributors — https://github.com/edouard-claude/snip
 - **LLMLingua** — Copyright (c) Microsoft Corporation — https://github.com/microsoft/LLMLingua
 
-Este repositório não redistribui código desses projetos; ele apenas os referencia e combina as ideias em uma skill própria.
+This repository does not redistribute code from those projects; it only references them and combines their ideas into its own skill.
