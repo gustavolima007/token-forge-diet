@@ -9,7 +9,7 @@
 > “Forge fewer tokens, deliver the same result.”
 > — quote created by **Gustavo Lima**
 
-**Version 2.4.1** · Author: **Gustavo Lima** ([@gustavolima007](https://github.com/gustavolima007)) · MIT License
+**Version 2.5.0** · Author: **Gustavo Lima** ([@gustavolima007](https://github.com/gustavolima007)) · MIT License
 
 A token-saving skill for coding agents. It combines two complementary layers, without copying or redistributing either project's code:
 
@@ -52,49 +52,77 @@ $skill-installer install the skill from the repository https://github.com/gustav
 
 Then invoke the skill explicitly with `$token-forge-diet` (or pick it in `/skills`). If it does not show up, restart Codex.
 
-### 2. Install and enable snip (terminal layer)
+That is all you need. **snip and LLMLingua below are optional integrations** — the skill also works with manual filtering and summarising. An agent must never install, download, or enable either of them (including any hook) without your explicit approval.
+
+### 2. Optional integration: snip (terminal layer)
+
+Checked version: **snip v0.27.0** (verified on 2027-01-02). The Codex integration requires Codex CLI 0.131.0 or newer.
 
 ```bash
 brew install edouard-claude/tap/snip   # macOS/Linux with Homebrew
-snip init --agent codex                # enables the PreToolUse hook in Codex
+snip --version                         # confirm the installed version
 ```
 
-Without Homebrew, download the binary for your platform from the [snip releases](https://github.com/edouard-claude/snip/releases). The Codex integration requires Codex CLI 0.131.0 or newer. To disable it: `snip init --agent codex --uninstall`.
+Without Homebrew, download the binary for your platform from the [snip releases](https://github.com/edouard-claude/snip/releases), pinned to the version above. If the release publishes a checksum file, download it too and verify the binary before running it (for example `shasum -a 256 <file>` on macOS or `sha256sum <file>` on Linux, compared against the published checksum). Do not run a downloaded binary whose origin or checksum you could not verify.
 
-### 3. Optional: LLMLingua (prompt layer)
+> **Warning — this changes your Codex configuration.** Enabling the integration installs a `PreToolUse` hook, so snip filters command output before it reaches the agent:
+>
+> ```bash
+> snip init --agent codex                # enables the PreToolUse hook in Codex
+> ```
+>
+> Only run it if you want that hook active. To disable it and remove the hook from your configuration:
+>
+> ```bash
+> snip init --agent codex --uninstall
+> ```
+
+### 3. Optional integration: LLMLingua (prompt layer)
+
+Install the pinned version in a virtual environment, so it does not mix with your system Python:
 
 ```bash
-pip install llmlingua
-python3 ~/.agents/skills/token-forge-diet/scripts/compress_prompt.py input.txt --rate 0.6 --question "what the compression must preserve"
+python3 -m venv .venv-token-forge
+.venv-token-forge/bin/pip install 'llmlingua==0.2.2'
 ```
 
-Without the `llmlingua` package, the script only prints a warning and changes nothing.
+Then run the script from inside the folder that contains your text file:
+
+```bash
+.venv-token-forge/bin/python ~/.agents/skills/token-forge-diet/scripts/compress_prompt.py input.txt --rate 0.6 --question "what the compression must preserve"
+# or via stdin:
+cat input.txt | .venv-token-forge/bin/python ~/.agents/skills/token-forge-diet/scripts/compress_prompt.py - --rate 0.6
+```
+
+The script uses the model `microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank` at a pinned revision, downloaded by the `llmlingua` package on first use. Without the `llmlingua` package, the script only prints a warning and changes nothing.
+
+**Input guard:** the script only accepts `.txt`/`.md` files inside the current folder (or text via stdin), up to 1,000,000 bytes. It refuses paths outside the current folder, symlinks, sensitive names/paths (`.env`, `.ssh`, credentials, keys, etc.), and other extensions — before reading any content. Never point it at secrets or sensitive files.
 
 ## Usage checklist
 
 - [ ] Skill installed in `~/.agents/skills/token-forge-diet` and visible in `/skills`
-- [ ] snip installed (`snip --version`) and the Codex hook enabled (`snip init --agent codex`)
+- [ ] Optional: snip installed (`snip --version`) and, only if you approved it, the Codex hook enabled (`snip init --agent codex`)
 - [ ] Test session run with `$token-forge-diet`
 - [ ] Numbers checked: before/after tokens and cost noted from your own session
 - [ ] Filtered output reviewed: errors, counters, and reproduction command preserved
 - [ ] Nothing exact was compressed (code to be edited, errors, numbers, URLs, identifiers, secrets)
-- [ ] Optional: LLMLingua installed and `scripts/compress_prompt.py` tested on a long text
+- [ ] Optional: LLMLingua installed (`llmlingua==0.2.2`, in a venv) and `scripts/compress_prompt.py` tested on a long text
 
 ## Golden rule
 
 Never compress what must stay exact: code that will be edited, error messages, numbers, URLs, identifiers, masked secrets, and the user's current instruction stay intact. If compression could change the meaning, do not compress — or show the original.
 
-The full decision flow, safety limits, and before/after measurement are in [`SKILL.md`](SKILL.md).
+The full decision flow, safety limits, and before/after measurement are in [`SKILL.md`](SKILL.md). Security reports: see [`SECURITY.md`](SECURITY.md).
 
 ## Versions and authors
 
 | Project | Version | Author(s) | Role here |
 | --- | --- | --- | --- |
-| **Token Forge Diet** | **2.4.1** | Gustavo Lima | This skill: rules, flow, and its own script |
-| [snip](https://github.com/edouard-claude/snip) | v0.27.0 | Edouard Claude and contributors | Inspiration for layer 1 (terminal-output filter) |
-| [LLMLingua](https://github.com/microsoft/LLMLingua) | v0.2.2 | Microsoft (Huiqiang Jiang and co-authors) | Inspiration for layer 2 (prompt compression) |
+| **Token Forge Diet** | **2.5.0** | Gustavo Lima | This skill: rules, flow, and its own script |
+| [snip](https://github.com/edouard-claude/snip) | v0.27.0 | Edouard Claude and contributors | Optional integration for layer 1 (terminal-output filter) |
+| [LLMLingua](https://github.com/microsoft/LLMLingua) | v0.2.2 | Microsoft (Huiqiang Jiang and co-authors) | Optional integration for layer 2 (prompt compression) |
 
-The snip and LLMLingua versions are the latest releases checked on 2026-12-31. Neither is vendored or pinned by this repository: install them from the official projects and check the installed version with `snip --version` and `pip show llmlingua`.
+The snip and LLMLingua versions are the latest releases checked on 2027-01-02. Neither is vendored by this repository: install them from the official projects, pinned as shown above, and check the installed version with `snip --version` and `pip show llmlingua`.
 
 ## Credits and license
 
