@@ -8,6 +8,13 @@ license: MIT
 
 Duas camadas, nesta ordem: primeiro corte o ruído óbvio sem modelo nenhum; só depois, se ainda sobrar texto longo e redundante, comprima o sentido.
 
+## Segurança e aprovação (vale antes de tudo)
+
+- **Nunca instale, baixe ou ative hook ou ferramenta externa sem aprovação explícita do usuário.** Isso inclui instalar o snip, rodar `snip init` (que ativa o hook `PreToolUse` e altera a configuração do agente), baixar binário de release e instalar pacote Python. Sem aprovação, trabalhe só com o que já estiver instalado — ou filtre/resuma manualmente.
+- **Nunca comprima segredo ou arquivo sensível**: `.env`, chaves, credenciais, tokens, senhas, arquivos em `.ssh`/`.aws`/`.gnupg` e qualquer texto com segredo, mesmo mascarado. Se o texto tiver segredo misturado, pare e avise o usuário em vez de comprimir.
+- O script `scripts/compress_prompt.py` já recusa caminho fora da pasta atual, link simbólico, nome sensível, extensão diferente de `.txt`/`.md` e arquivo acima do limite. Não contorne essa trava copiando o conteúdo para outro arquivo.
+- Integrações externas são **opcionais**: a skill funciona sem snip e sem LLMLingua, com filtragem e resumo manuais.
+
 ## Camada 1 — Terminal enxuto (snip)
 
 Para saída de comandos (`git`, testes, build, lint, logs, listagens):
